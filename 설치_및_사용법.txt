@@ -1,0 +1,86 @@
+================================================================
+현상분석 MCP — 설치 및 사용 가이드
+================================================================
+프로젝트 서울(project.seoul.go.kr) 설계공모 결과 페이지 URL을 주면
+AI가 당선작(1~5등)을 수집·분석해 요약 PPT · PDF · HTML 뷰어를 만듭니다.
+
+
+1. 사전 준비 (최초 1회)
+----------------------------------------------------------------
+1) Python 3.10 이상 설치 (python.org)
+   - 설치 시 반드시 "Add python.exe to PATH" 체크
+2) hyeonsang-mcp 폴더를 원하는 경로에 복사
+   - 폴더명은 자유롭게 변경 가능 (단, 등록 후 이름을 바꾸면 재등록 필요)
+3) 터미널(PowerShell 또는 명령 프롬프트)에서 라이브러리 설치 및 점검:
+
+   cd "폴더경로"
+   python install.py --pip
+   python server.py --selftest
+
+   -> 모든 항목이 [OK]로 나오면 정상입니다.
+
+* 결과 저장 기본 위치: G:\내 드라이브\현상설계 분석 (구글 드라이브가 없으면 사용자 홈 폴더\현상설계 분석)
+  (변경하려면 환경변수 HYEONSANG_OUTPUT_DIR 지정)
+
+
+2. AI 앱별 설치 방법
+----------------------------------------------------------------
+* 자동 등록(install.py --apply)은 기존 설정 파일을 .bak으로 백업하고
+  다른 MCP 설정은 그대로 유지한 채 hyeonsang만 추가합니다.
+
+[1] Claude Desktop
+  python install.py --apply claude-desktop
+  - 등록 후 트레이 아이콘까지 포함해 Claude Desktop 완전 종료 후 재실행
+  - 입력창 도구(커넥터) 목록에 hyeonsang 표시 확인
+
+[2] Claude Code (CLI)
+  claude mcp add --scope user hyeonsang -e HYEONSANG_OUTPUT_DIR="결과폴더경로" -- python "폴더경로\server.py"
+  python install.py --apply claude-code   (스킬 /현상분석 함께 설치)
+  - 연결 확인: claude mcp list  (hyeonsang ... Connected 확인)
+  - PC에 Python이 여러 개면 python 대신 where python의 전체 경로 사용 권장
+
+[3] ChatGPT 데스크톱 앱 · Codex (CLI/IDE)
+  python install.py --apply codex
+  - 두 앱이 ~/.codex/config.toml 설정과 스킬(/현상분석)을 함께 사용합니다.
+  - 등록 후 앱을 완전히 종료 후 재실행하세요.
+  - (주의) 웹 ChatGPT(chatgpt.com)는 로컬 stdio MCP 연결 불가.
+    데스크톱 앱 또는 Codex를 사용하세요.
+
+[4] Gemini CLI
+  python install.py --apply gemini
+  (또는: gemini mcp add hyeonsang python "폴더경로\server.py")
+  - MCP 설정과 스킬(/현상분석)이 함께 설치됩니다.
+  - Gemini CLI 재실행 후 /mcp 로 연결 확인
+
+* 스킬(SKILL.md)만 따로 다시 설치하려면: python install.py --apply skill
+
+
+3. 사용 방법
+----------------------------------------------------------------
+스킬(/현상분석) 또는 MCP 프롬프트(/hyeonsang)에 공모 결과 URL만 넣으면 됩니다.
+
+  /현상분석 https://project.seoul.go.kr/view/viewDetailCptt.do?cpttMstSeq=718
+
+또는 자연어로 요청해도 동일하게 동작합니다.
+
+  이 공모 당선작을 현상분석 해줘:
+  https://project.seoul.go.kr/view/viewDetailCptt.do?cpttMstSeq=718
+
+[AI가 자동으로 수행하는 순서]
+  0. get_analysis_guide   : 분석 규칙 및 입력 형식 확인
+  1. collect_competition  : 공모 개요·당선작 텍스트·자료 수집 + 백그라운드 이미지 다운로드
+  2. download_files       : 이미지 다운로드 진행 확인 (155장 기준 약 6분)
+  3. read_guideline       : 설계공모지침서 텍스트 읽기
+  4. view_guideline_pages / save_site_image : 대상지 사진 추출
+  5. view_work_images     : 작품 메인 이미지·도면 확인
+  6. build_report         : PPT(5작품 기준 7장) · PDF · HTML 뷰어 생성 (+ 아이패드용 _iPad.html: 이미지 내장 단일 파일)
+
+
+4. 참고 및 문제 해결
+----------------------------------------------------------------
+- 용량 정책: 한 공모당 최대 30MB 이하 목표
+  (도면 1800px·q72 / 설계도판 1400px·q68 / 그 외 900px·q66 JPEG 압축,
+   8MB 초과 첨부파일은 받지않은_큰자료.txt에 링크만 저장)
+- PDF 변환: PowerPoint 설치 시 PowerPoint COM 변환, 미설치 시 Pillow 대체 생성
+- 앱에 도구가 안 보일 때: 앱 완전 재시작 후 python server.py --selftest 확인
+- 채점은 심사평·도판 근거의 AI 자체 평가이며 공식 심사 점수가 아닙니다.
