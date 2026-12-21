@@ -101,34 +101,55 @@ def serve_stdio():
             out.flush()
 
 
-def serve_http(port, host="127.0.0.1"):
+def serve_http(port, host="127.0.0.1", token=None):
+    """Streamable HTTP. 기본은 내 컴퓨터(127.0.0.1)에서만 접속.
+    외부 공개(--public)는 토큰(HYEONSANG_TOKEN)이 있어야만 시작하며, 모든 /mcp 요청에 Bearer 토큰을 요구한다.
+    브라우저 교차 출처(CORS) 요청은 허용하지 않는다(MCP 클라이언트는 브라우저가 아니므로 필요 없음)."""
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    import hmac
+
+    local_hosts = {"127.0.0.1", "localhost", "[::1]"}
 
     class H(BaseHTTPRequestHandler):
         def _send(self, code, body=b"", ctype="application/json"):
             self.send_response(code)
             self.send_header("Content-Type", ctype)
-            self.send_header("Access-Control-Allow-Origin", "*")
-            self.send_header("Access-Control-Allow-Headers", "*")
-            self.send_header("Access-Control-Allow-Methods", "POST, GET, OPTIONS, DELETE")
-            self.send_header("Access-Control-Expose-Headers", "Mcp-Session-Id")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             if body:
                 self.wfile.write(body)
 
+        def _allowed(self):
+            """Host 검사(DNS 리바인딩 방지) + 토큰 검사."""
+            if token is None:  # 로컬 전용 모드
+                if self.headers.get("Host", "").rsplit(":", 1)[0] not in local_hosts:
+                    self._send(403, b'{"error":"forbidden host"}')
+                    return False
+                return True
+            sent = self.headers.get("Authorization", "")
+            if not hmac.compare_digest(sent.encode(), f"Bearer {token}".encode()):
+                self._send(401, b'{"error":"unauthorized"}')
+                return False
+            return True
+
         def do_OPTIONS(self):
-            self._send(204)
+            self._send(405, b"")  # CORS 사전요청 거부
 
         def do_GET(self):
+            if not self._allowed():
+                return
             if self.path.rstrip("/") in ("", "/health"):
                 return self._send(200, b'{"ok":true,"server":"hyeonsang"}')
             self._send(405, b"")  # 서버 푸시(SSE)는 사용하지 않음
 
         def do_DELETE(self):
+            if not self._allowed():
+                return
             self._send(200)
 
         def do_POST(self):
+            if not self._allowed():
+                return
             if not self.path.startswith("/mcp"):
                 return self._send(404, b"")
             n = int(self.headers.get("Content-Length") or 0)
@@ -187,7 +208,12 @@ if __name__ == "__main__":
     if "--http" in sys.argv:
         i = sys.argv.index("--http")
         port = int(sys.argv[i + 1]) if len(sys.argv) > i + 1 else 8848
-        host = "0.0.0.0" if "--public" in sys.argv else "127.0.0.1"
-        serve_http(port, host)
+        if "--public" in sys.argv:
+            tok = os.environ.get("HYEONSANG_TOKEN", "")
+            if len(tok) < 16:
+                sys.exit("--public 은 긴 무작위 토큰이 필요합니다. 환경변수 HYEONSANG_TOKEN(16자 이상)을 설정하세요.")
+            serve_http(port, "0.0.0.0", tok)
+        else:
+            serve_http(port, "127.0.0.1")
     else:
         serve_stdio()

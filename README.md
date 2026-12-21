@@ -26,10 +26,10 @@ Claude, ChatGPT(데스크톱·Codex), Gemini(CLI) 어디서든 같은 서버를 
 
 ## 설치
 
-1. 이 폴더(`hyeonsang-mcp`)를 원하는 곳에 둡니다. 예: `D:\현상설계 분석\hyeonsang-mcp`
+1. 이 폴더(`hyeonsang-mcp`)를 원하는 곳에 둡니다. 예: `<설치폴더>\hyeonsang-mcp`
 2. 명령 프롬프트(또는 PowerShell)를 열고 이 폴더로 이동한 뒤 라이브러리를 설치합니다.
    ```
-   cd /d "D:\현상설계 분석\hyeonsang-mcp"
+   cd /d "<설치폴더>\hyeonsang-mcp"
    python install.py --pip
    ```
 3. 점검합니다. 모두 `[OK]` 면 정상입니다.
@@ -51,7 +51,7 @@ Claude Desktop 을 **완전히 종료(트레이 아이콘 포함)했다가 다�
 ### Claude Code
 
 ```
-claude mcp add --scope user hyeonsang -- python "D:\현상설계 분석\hyeonsang-mcp\server.py"
+claude mcp add --scope user hyeonsang -- python "<설치폴더>\hyeonsang-mcp\server.py"
 ```
 확인: `claude mcp list`
 
@@ -69,7 +69,7 @@ python install.py --apply codex
 ```
 python install.py --apply gemini
 ```
-또는 `gemini mcp add hyeonsang python "D:\현상설계 분석\hyeonsang-mcp\server.py"`. 
+또는 `gemini mcp add hyeonsang python "<설치폴더>\hyeonsang-mcp\server.py"`. 
 Gemini CLI 를 다시 시작하고 `/mcp` 로 `hyeonsang` 이 연결됐는지 봅니다.
 
 ### 원격(HTTP) 모드 (선택)
@@ -77,7 +77,14 @@ Gemini CLI 를 다시 시작하고 `/mcp` 로 `hyeonsang` 이 연결됐는지 �
 ```
 python server.py --http 8848            # http://127.0.0.1:8848/mcp  (내 컴퓨터에서만 접속)
 ```
-Streamable HTTP 를 지원하는 앱은 이 주소로 연결할 수 있습니다. 외부에서 쓰려면 별도 터널과 인증이 필요하며 이 서버에는 인증이 없으니 직접 공개하지 마세요.
+Streamable HTTP 를 지원하는 앱은 이 주소로 연결할 수 있습니다. 기본 모드는 내 컴퓨터(127.0.0.1)에서만 접속되고, 다른 도메인으로 위장한 요청(Host 검사)과 브라우저 교차 출처(CORS) 요청은 거부합니다.
+
+외부 접속이 꼭 필요하면 토큰을 지정해 `--public` 으로 시작합니다. 토큰이 없으면 시작되지 않고, 모든 요청에 `Authorization: Bearer <토큰>` 이 필요합니다.
+```
+set HYEONSANG_TOKEN=<16자 이상 무작위 문자열>
+python server.py --http 8848 --public
+```
+HTTPS 터널 없이 `--public` 으로 인터넷에 직접 노출하면 토큰이 평문으로 오갑니다. 가능하면 쓰지 말고 stdio(앱에 등록) 방식을 사용하세요.
 
 ## 사용
 
@@ -113,3 +120,11 @@ AI 대화창에서 이렇게 말하면 됩니다.
 - 사이트 구조가 바뀌면 `hyeonsang/site.py` 의 수집 부분을 고쳐야 할 수 있습니다.
 - 채점은 심사평과 도판을 근거로 한 AI의 자체 평가이며 공식 심사 점수가 아닙니다.
 - 공모 이미지와 문서의 저작권은 각 작품 제출자와 발주처에 있습니다. 개인 분석·학습 용도로 쓰세요.
+
+## 고지 · 면책
+
+- 이 도구는 **비공식 개인 프로젝트**이며 서울특별시 및 프로젝트 서울(project.seoul.go.kr)과 관련이 없습니다.
+- 공개된 페이지를 읽기만 하며 로그인·우회를 하지 않습니다. 요청 간격을 두고 있지만, **사이트 이용약관과 수집 정책을 지킬 책임은 사용자에게 있습니다.** 과도한 반복 실행은 삼가세요.
+- 수집한 이미지·문서·심사평을 **재배포하지 마세요.** 개인 분석·학습 용도로만 쓰세요.
+- 사이트 구조가 바뀌면 동작하지 않을 수 있으며, 이 도구의 사용으로 생기는 결과에 대해 작성자는 책임지지 않습니다.
+- 이 저장소에는 키·계정 정보가 없습니다. 이슈나 PR에 개인정보, 토큰, 수집한 자료를 올리지 마세요.
