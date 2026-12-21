@@ -4,6 +4,25 @@
 **요약 PPT(개요 1장 + 작품별 1장 + 비교·채점 1장), PDF, 이미지 클릭 확대 HTML 뷰어**를 만들어 주는 도구입니다.
 Claude, ChatGPT(데스크톱·Codex), Gemini(CLI) 어디서든 같은 서버를 씁니다.
 
+## 빠른 시작
+
+Python 3.10 이상이 필요합니다. (Windows는 설치 화면에서 "Add python.exe to PATH" 체크)
+
+```
+git clone https://github.com/HUEY1924/hyeonsang-mcp.git
+cd hyeonsang-mcp
+python install.py --pip          # 라이브러리 설치
+python server.py --selftest      # 모두 [OK] 가 나와야 정상
+claude mcp add --scope user hyeonsang -- python "<이 폴더의 전체 경로>/server.py"   # Claude Code 에 등록
+```
+
+앱을 재시작한 뒤 대화창에 이렇게 말하면 끝입니다.
+
+> 이 공모 당선작을 현상분석 해줘: https://project.seoul.go.kr/view/viewDetailCptt.do?cpttMstSeq=718
+
+Claude Desktop · Codex · Gemini CLI 등록 방법과 결과 폴더 설정은 아래 [설치](#설치)를 보세요.
+사이트 이용 책임과 수집물 재배포 금지 등은 맨 아래 [고지 · 면책](#고지--면책)을 꼭 읽어 주세요.
+
 ## 만들어지는 것
 
 ```
